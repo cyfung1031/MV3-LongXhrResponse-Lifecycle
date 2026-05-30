@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "MV3 Background Network Test",
+  "version": "1.0.0",
+  "description": "Runs a delayed network request in the extension background and logs results in the page.",
+  "permissions": ["scripting", "activeTab", "tabs"],
+  "host_permissions": ["https://httpbun.com/delay/*"],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_title": "Run background network test"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["page-script.js"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "mv3-background-network-test@example.local",
+      "strict_min_version": "109.0"
+    }
+  }
+}
