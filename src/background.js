@@ -92,8 +92,8 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
       delaySeconds,
       result,
     });
-    sendResponse({ ok: result.ok });
   });
 
-  return true;
+  sendResponse();
+  return false;
 });

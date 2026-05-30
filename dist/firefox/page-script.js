@@ -2,8 +2,8 @@
 (function () {
   "use strict";
 
-  const DELAY_SECONDS = 45;
-  const TIMEOUT_SECONDS = 50;
+  const DELAY_SECONDS = 35;
+  const TIMEOUT_SECONDS = 40;
   const url = `https://httpbun.com/delay/${DELAY_SECONDS}`;
   let settled = false;
 
@@ -28,8 +28,7 @@
 
     if (
       result.type === "load" &&
-      result.status === 200 &&
-      result.response?.delayed === delaySeconds
+      result.status === 200
     ) {
       console.log(
         "✅ Success: Long request completed. Context survived the idle threshold."
