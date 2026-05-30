@@ -14,14 +14,6 @@ function executeScript(details) {
   }
 }
 
-function sendToTab(tabId, message) {
-  try {
-    api.tabs.sendMessage(tabId, message);
-  } catch (error) {
-    console.error("[Network test] Failed to send tab message:", error);
-  }
-}
-
 async function requestWithFetch({ url, timeoutSeconds }) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutSeconds * 1000);
@@ -65,35 +57,51 @@ api.action.onClicked.addListener((tab) => {
   });
 });
 
-api.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message?.type !== "NETWORK_TEST_RUN") {
-    return undefined;
+api.runtime.onConnect.addListener((port) => {
+  if (port.name !== "network-test") {
+    return;
   }
 
-  const tabId = sender.tab?.id;
-  if (typeof tabId !== "number") {
-    return undefined;
-  }
+  let disconnected = false;
 
-  const delaySeconds = message.delaySeconds ?? DEFAULT_DELAY_SECONDS;
-  const timeoutSeconds = message.timeoutSeconds ?? DEFAULT_TIMEOUT_SECONDS;
-  const url =
-    message.url ?? `https://httpbun.com/delay/${delaySeconds}`;
-
-  sendToTab(tabId, {
-    type: "NETWORK_TEST_LOG",
-    level: "log",
-    args: [`[Test] Background received request for: ${url}`],
+  port.onDisconnect.addListener(() => {
+    disconnected = true;
   });
 
-  requestWithFetch({ url, timeoutSeconds }).then((result) => {
-    sendToTab(tabId, {
-      type: "NETWORK_TEST_RESULT",
-      delaySeconds,
-      result,
+  function postToPort(message) {
+    if (disconnected) {
+      return;
+    }
+
+    try {
+      port.postMessage(message);
+    } catch (error) {
+      console.error("[Network test] Failed to send port message:", error);
+    }
+  }
+
+  port.onMessage.addListener((message) => {
+    if (message?.type !== "NETWORK_TEST_RUN") {
+      return;
+    }
+
+    const delaySeconds = message.delaySeconds ?? DEFAULT_DELAY_SECONDS;
+    const timeoutSeconds = message.timeoutSeconds ?? DEFAULT_TIMEOUT_SECONDS;
+    const url =
+      message.url ?? `https://httpbun.com/delay/${delaySeconds}`;
+
+    postToPort({
+      type: "NETWORK_TEST_LOG",
+      level: "log",
+      args: [`[Test] Background received request for: ${url}`],
+    });
+
+    requestWithFetch({ url, timeoutSeconds }).then((result) => {
+      postToPort({
+        type: "NETWORK_TEST_RESULT",
+        delaySeconds,
+        result,
+      });
     });
   });
-
-  sendResponse();
-  return false;
 });

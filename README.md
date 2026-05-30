@@ -2,8 +2,8 @@
 
 This extension injects a page script into the active tab when the extension
 action is clicked. The page script logs to the page console, asks a
-content-script bridge to contact the extension background, and the background
-performs the delayed network request.
+content-script bridge to contact the extension background over a runtime Port,
+and the background performs the delayed network request.
 
 Chrome and Firefox need different MV3 background manifest keys:
 

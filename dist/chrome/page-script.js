@@ -74,10 +74,10 @@
   setTimeout(() => {
     if (settled) return;
     console.log(`[Delay] No response yet - Elapsed ${Math.floor((Date.now() - t0) / 1000)} seconds`);
-  }, DELAY_SECONDS * 1000);
+  }, DELAY_SECONDS * 1000 + 350);
 
   setTimeout(()=>{
     if (settled) return;
     console.log(`[Timeout] No response yet - Elapsed ${Math.floor((Date.now() - t0) / 1000)} seconds`);
-  }, TIMEOUT_SECONDS * 1000);
+  }, TIMEOUT_SECONDS * 1000 + 350);
 })();
